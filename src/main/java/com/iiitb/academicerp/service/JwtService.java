@@ -40,11 +40,17 @@ public class JwtService {
                 .compact();
     }
 
-    // Extract email from token
     public String extractEmail(String token) {
-
-        return extractAllClaims(token).getSubject();
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
     }
+
+    // Extract email from token
+
 
     // Validate token
     public boolean isTokenValid(String token, String email) {
