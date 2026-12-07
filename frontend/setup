@@ -1,0 +1,16 @@
+
+#!/usr/bin/env bash
+
+set -e
+
+OS="$(uname -s)"
+
+case "$OS" in
+    Linux*|Darwin*)
+        bash "$(dirname "$0")/scripts/setup.sh"
+        ;;
+    *)
+        echo "Unsupported OS. Use setup.ps1 on Windows."
+        exit 1
+        ;;
+esac
