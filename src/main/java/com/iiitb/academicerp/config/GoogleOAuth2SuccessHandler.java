@@ -1,4 +1,3 @@
-
 package com.iiitb.academicerp.config;
 
 import com.iiitb.academicerp.repository.EmployeeRepository;
@@ -12,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -48,22 +48,20 @@ public class GoogleOAuth2SuccessHandler implements AuthenticationSuccessHandler 
 
         // Only accept verified Google email addresses
         if (email == null || !Boolean.TRUE.equals(emailVerified)) {
+            discardSession(request);
             response.sendRedirect("http://localhost:5173/login?error=unverified");
             return;
         }
 
-        // Check whether this Google account belongs to an employee
-        var employee = employeeRepository.findByEmail(email);
-
-        if (employee.isEmpty()) {
+        // Must belong to an employee
+        if (employeeRepository.findByEmail(email).isEmpty()) {
+            discardSession(request);
             response.sendRedirect("http://localhost:5173/login?error=unauthorized");
             return;
         }
 
-        // Generate our application's JWT
         String token = jwtService.generateToken(email);
 
-        // Store JWT in an HttpOnly cookie
         ResponseCookie cookie = ResponseCookie.from("ERP_AUTH", token)
                 .httpOnly(true)
                 .secure(false) // Local development only; use true with HTTPS in production
@@ -74,7 +72,17 @@ public class GoogleOAuth2SuccessHandler implements AuthenticationSuccessHandler 
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
-        // Redirect employee to React
+        // From here on, only the JWT cookie identifies the user
+        discardSession(request);
+
         response.sendRedirect("http://localhost:5173/oauth2/callback");
+    }
+
+    private void discardSession(HttpServletRequest request) {
+        SecurityContextHolder.clearContext();
+        var session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
     }
 }

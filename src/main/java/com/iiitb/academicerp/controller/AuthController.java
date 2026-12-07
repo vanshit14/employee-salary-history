@@ -1,9 +1,9 @@
-
 package com.iiitb.academicerp.controller;
 
 import com.iiitb.academicerp.entity.Employee;
 import com.iiitb.academicerp.service.EmployeeService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,12 +23,18 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> getCurrentEmployee(
-            Authentication authentication) {
+    public ResponseEntity<?> getCurrentEmployee(Authentication authentication) {
 
+        // With the JWT filter, getName() is the email
         String email = authentication.getName();
 
-        Employee employee = employeeService.getEmployeeByEmail(email);
+        Employee employee;
+        try {
+            employee = employeeService.getEmployeeByEmail(email);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Employee not found"));
+        }
 
         return ResponseEntity.ok(Map.of(
                 "employeeCode", employee.getEmployeeCode(),
