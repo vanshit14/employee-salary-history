@@ -1,0 +1,30 @@
+
+# Java / Maven
+*.class
+*.jar
+*.war
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Logs
+*.log
+
+# React / Node
+node_modules/
+dist/
+npm-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
