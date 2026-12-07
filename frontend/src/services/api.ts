@@ -1,5 +1,4 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
-export const IS_MOCK_API = import.meta.env.VITE_MOCK_API === 'true'
 
 export const TOKEN_STORAGE_KEY = 'erp_employee_token'
 export const USER_STORAGE_KEY = 'erp_employee_user'

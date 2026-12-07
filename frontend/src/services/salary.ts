@@ -1,26 +1,11 @@
 import type { SalaryRecord } from '../types/salary'
 import {
   ApiError,
-  IS_MOCK_API,
   authenticatedFetch,
   extractErrorMessage,
 } from './api'
-import { getStoredUser } from './auth'
-import {
-  mockFetchCurrentSalary,
-  mockFetchSalaryForMonth,
-  mockFetchSalaryHistory,
-  mockFetchSalarySlipBlob,
-} from './mockData'
-
-function getActiveUserEmail(): string {
-  return getStoredUser()?.email ?? 'rahul@example.com'
-}
 
 export async function fetchCurrentSalary(): Promise<SalaryRecord> {
-  if (IS_MOCK_API) {
-    return mockFetchCurrentSalary(getActiveUserEmail())
-  }
   const response = await authenticatedFetch('/api/employee/salary')
   if (!response.ok) {
     const message = await extractErrorMessage(
@@ -33,9 +18,6 @@ export async function fetchCurrentSalary(): Promise<SalaryRecord> {
 }
 
 export async function fetchSalaryHistory(): Promise<SalaryRecord[]> {
-  if (IS_MOCK_API) {
-    return mockFetchSalaryHistory(getActiveUserEmail())
-  }
   const response = await authenticatedFetch('/api/employee/salary/history')
   if (!response.ok) {
     const message = await extractErrorMessage(
@@ -51,9 +33,6 @@ export async function fetchSalaryForMonth(
   month: number,
   year: number,
 ): Promise<SalaryRecord> {
-  if (IS_MOCK_API) {
-    return mockFetchSalaryForMonth(getActiveUserEmail(), month, year)
-  }
   const response = await authenticatedFetch(
     `/api/employee/salary/${month}/${year}`,
   )
@@ -87,9 +66,6 @@ export async function fetchSalarySlipBlob(
   month: number,
   year: number,
 ): Promise<{ blob: Blob; filename: string }> {
-  if (IS_MOCK_API) {
-    return mockFetchSalarySlipBlob(getActiveUserEmail(), month, year)
-  }
   const response = await authenticatedFetch(
     `/api/employee/salary/${month}/${year}/slip`,
   )

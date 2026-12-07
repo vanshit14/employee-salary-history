@@ -1,13 +1,11 @@
 import type { AuthUser } from '../types/auth'
 import {
   ApiError,
-  IS_MOCK_API,
   TOKEN_STORAGE_KEY,
   USER_STORAGE_KEY,
   buildApiUrl,
   extractErrorMessage,
 } from './api'
-import { mockFetchProfile } from './mockData'
 
 const BACKEND_URL =
   (import.meta.env.VITE_BACKEND_URL as string | undefined) ??
@@ -19,10 +17,6 @@ export function getGoogleOAuthUrl(): string {
 }
 
 export async function fetchEmployeeProfile(token: string): Promise<AuthUser> {
-  if (IS_MOCK_API) {
-    return mockFetchProfile(token)
-  }
-
   let response: Response
   try {
     response = await fetch(buildApiUrl('/api/auth/me'), {
