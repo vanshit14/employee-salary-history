@@ -283,7 +283,7 @@ export function SalaryDashboard() {
                 <div className="employee-chip-text">
                   <strong>{user.name}</strong>
                   <span>
-                    {user.employeeCode} Â· {user.email}
+                    {user.employeeCode} · {user.email}
                   </span>
                 </div>
               </div>
@@ -550,7 +550,7 @@ export function SalaryDashboard() {
                       {formatCurrency(summaryStats.totalDeductions)}
                     </strong>
                     <span className="kpi-sub">
-                      Employee Code: {user?.employeeCode ?? 'â€”'}
+                      Employee Code: {user?.employeeCode ?? '—'}
                     </span>
                   </div>
                 </article>
