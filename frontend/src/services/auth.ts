@@ -5,6 +5,7 @@ import {
   USER_STORAGE_KEY,
   buildApiUrl,
   extractErrorMessage,
+  getStoredToken,
 } from './api'
 
 const BACKEND_URL =
@@ -49,12 +50,17 @@ export async function fetchEmployeeProfile(token: string): Promise<AuthUser> {
 }
 
 export function persistSession(token: string, user: AuthUser): void {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token)
-  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
+  sessionStorage.setItem(TOKEN_STORAGE_KEY, token)
+  sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
+  localStorage.removeItem(TOKEN_STORAGE_KEY)
+  localStorage.removeItem(USER_STORAGE_KEY)
 }
 
 export function getStoredUser(): AuthUser | null {
-  const raw = localStorage.getItem(USER_STORAGE_KEY)
+  if (!getStoredToken()) {
+    return null
+  }
+  const raw = sessionStorage.getItem(USER_STORAGE_KEY)
   if (!raw) {
     return null
   }
@@ -66,6 +72,8 @@ export function getStoredUser(): AuthUser | null {
 }
 
 export function clearSession(): void {
+  sessionStorage.removeItem(TOKEN_STORAGE_KEY)
+  sessionStorage.removeItem(USER_STORAGE_KEY)
   localStorage.removeItem(TOKEN_STORAGE_KEY)
   localStorage.removeItem(USER_STORAGE_KEY)
 }

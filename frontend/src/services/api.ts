@@ -14,8 +14,40 @@ export class ApiError extends Error {
   }
 }
 
+export function getTokenExpiryMs(token: string): number | null {
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) {
+      return null
+    }
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
+    const payload = JSON.parse(atob(padded)) as { exp?: unknown }
+    if (typeof payload.exp !== 'number') {
+      return null
+    }
+    return payload.exp * 1000
+  } catch {
+    return null
+  }
+}
+
+export function isTokenExpired(token: string): boolean {
+  const expiryMs = getTokenExpiryMs(token)
+  return expiryMs === null || expiryMs <= Date.now()
+}
+
 export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_STORAGE_KEY)
+  const token = sessionStorage.getItem(TOKEN_STORAGE_KEY)
+  if (!token) {
+    return null
+  }
+  if (isTokenExpired(token)) {
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY)
+    sessionStorage.removeItem(USER_STORAGE_KEY)
+    return null
+  }
+  return token
 }
 
 export function buildApiUrl(path: string): string {
@@ -58,11 +90,16 @@ export async function authenticatedFetch(
   init: RequestInit = {},
 ): Promise<Response> {
   const token = getStoredToken()
-  const headers = new Headers(init.headers)
-
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`)
+  if (!token) {
+    window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT))
+    throw new ApiError(
+      401,
+      'Your session has expired or is unauthorized. Please sign in again.',
+    )
   }
+
+  const headers = new Headers(init.headers)
+  headers.set('Authorization', `Bearer ${token}`)
 
   let response: Response
   try {

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { UNAUTHORIZED_EVENT, getStoredToken } from '../services/api'
+import {
+  ApiError,
+  UNAUTHORIZED_EVENT,
+  getStoredToken,
+  getTokenExpiryMs,
+} from '../services/api'
 import {
   clearSession,
   fetchEmployeeProfile,
@@ -38,18 +43,74 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   useEffect(() => {
-    const handleUnauthorized = () => {
+    const expireSession = () => {
       clearSession()
       setToken(null)
       setUser(null)
       setSessionMessage('Your session expired. Please sign in with Google again.')
     }
 
-    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
+    window.addEventListener(UNAUTHORIZED_EVENT, expireSession)
     return () => {
-      window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
+      window.removeEventListener(UNAUTHORIZED_EVENT, expireSession)
     }
   }, [])
+
+  useEffect(() => {
+    if (!token) {
+      return
+    }
+
+    let cancelled = false
+    const expiryMs = getTokenExpiryMs(token)
+    if (expiryMs === null || expiryMs <= Date.now()) {
+      clearSession()
+      setToken(null)
+      setUser(null)
+      setSessionMessage('Your session expired. Please sign in with Google again.')
+      return
+    }
+
+    const remainingMs = expiryMs - Date.now()
+    const timer =
+      remainingMs <= 2_147_483_647
+        ? window.setTimeout(() => {
+            if (!cancelled) {
+              clearSession()
+              setToken(null)
+              setUser(null)
+              setSessionMessage('Your session expired. Please sign in with Google again.')
+            }
+          }, remainingMs)
+        : undefined
+
+    void fetchEmployeeProfile(token)
+      .then((profile) => {
+        if (!cancelled) {
+          persistSession(token, profile)
+          setUser(profile)
+        }
+      })
+      .catch((err: unknown) => {
+        if (
+          !cancelled &&
+          err instanceof ApiError &&
+          (err.status === 401 || err.status === 403)
+        ) {
+          clearSession()
+          setToken(null)
+          setUser(null)
+          setSessionMessage('Your session expired. Please sign in with Google again.')
+        }
+      })
+
+    return () => {
+      cancelled = true
+      if (timer !== undefined) {
+        window.clearTimeout(timer)
+      }
+    }
+  }, [token])
 
   return (
     <AuthContext.Provider
