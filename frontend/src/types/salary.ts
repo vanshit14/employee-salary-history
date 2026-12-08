@@ -9,4 +9,5 @@ export interface SalaryRecord {
   deductions: number | null
   netSalary: number
   disbursementDate: string | null
+  description: string | null
 }

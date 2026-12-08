@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowDownUp,
   BadgeIndianRupee,
-  Building2,
   CalendarDays,
   CheckCircle2,
   Download,
@@ -12,12 +11,12 @@ import {
   FileText,
   History,
   Loader2,
-  LogOut,
   RefreshCw,
   TrendingUp,
   Wallet,
 } from 'lucide-react'
 import { SalaryDetailModal } from '../components/SalaryDetailModal'
+import { TopBar } from '../components/TopBar'
 import { useAuth } from '../context/auth-context'
 import { ApiError } from '../services/api'
 import {
@@ -45,7 +44,7 @@ const DEFAULT_YEAR = new Date().getFullYear()
 const DEFAULT_MONTH = new Date().getMonth() + 1
 
 export function SalaryDashboard() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
 
   const [currentSalary, setCurrentSalary] = useState<SalaryRecord | null>(null)
   const [history, setHistory] = useState<SalaryRecord[]>([])
@@ -262,59 +261,25 @@ export function SalaryDashboard() {
 
   return (
     <div className="dashboard-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="topbar-brand">
-            <div className="brand-icon">
-              <Building2 size={20} aria-hidden="true" />
-            </div>
-            <div>
-              <span className="brand-title">Academic ERP</span>
-              <span className="brand-subtitle">Employee Salary Portal</span>
-            </div>
-          </div>
-
-          <div className="topbar-right">
-            {user && (
-              <div className="employee-chip">
-                <div className="employee-avatar" aria-hidden="true">
-                  {user.name.slice(0, 1).toUpperCase()}
-                </div>
-                <div className="employee-chip-text">
-                  <strong>{user.name}</strong>
-                  <span>
-                    {user.employeeCode} · {user.email}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={loadPayrollData}
-              disabled={loading}
-              title="Refresh salary data"
-            >
-              <RefreshCw
-                size={16}
-                className={loading ? 'spin' : undefined}
-                aria-hidden="true"
-              />
-              <span className="hide-mobile">Refresh</span>
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-outline-danger btn-sm"
-              onClick={logout}
-            >
-              <LogOut size={16} aria-hidden="true" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </div>
-      </header>
+      <TopBar
+        subtitle="Employee Salary Portal"
+        actions={
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={loadPayrollData}
+            disabled={loading}
+            title="Refresh salary data"
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? 'spin' : undefined}
+              aria-hidden="true"
+            />
+            <span className="hide-mobile">Refresh</span>
+          </button>
+        }
+      />
 
       <main className="dashboard-main">
         <div className="page-intro">

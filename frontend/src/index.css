@@ -1281,3 +1281,157 @@ select {
     gap: 8px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* RBAC + Admin panel                                                  */
+/* ------------------------------------------------------------------ */
+
+.topbar-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.role-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  border: 1px solid transparent;
+}
+
+.role-admin {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.role-user {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-muted);
+  min-width: 240px;
+}
+
+.search-field input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.inline-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 4px;
+  color: var(--text-muted);
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 24px 12px;
+}
+
+.row-selected,
+.history-table tbody tr.row-selected:hover {
+  background-color: var(--primary-soft);
+}
+
+.cell-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-grid .control-field {
+  min-width: 0;
+}
+
+.form-wide {
+  grid-column: 1 / -1;
+}
+
+.control-field input {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.control-field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.salary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.net-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--positive-soft);
+  color: var(--positive);
+  font-weight: 600;
+}
+
+.net-preview-bad {
+  background-color: var(--negative-soft);
+  color: var(--negative);
+}
+
+.dashboard-main > .card + .admin-grid,
+.dashboard-main > .alert + .card {
+  margin-top: 16px;
+}
+
+@media (max-width: 960px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.history-table td strong {
+  white-space: nowrap;
+}

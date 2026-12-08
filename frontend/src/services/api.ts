@@ -114,13 +114,36 @@ export async function authenticatedFetch(
     )
   }
 
-  if (response.status === 401 || response.status === 403) {
+  // 401 = token missing / expired / invalid -> force a new login
+  if (response.status === 401) {
     window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT))
     throw new ApiError(
-      response.status,
+      401,
       'Your session has expired or is unauthorized. Please sign in again.',
     )
   }
 
+  // 403 = logged in, but the role is not allowed (e.g. USER calling an ADMIN API).
+  // The session stays valid; only this action is refused.
+  if (response.status === 403) {
+    const message = await extractErrorMessage(
+      response,
+      'You do not have permission to perform this action.',
+    )
+    throw new ApiError(403, message)
+  }
+
+  return response
+}
+
+/** Throws ApiError with the server message when the response is not 2xx. */
+export async function ensureOk(
+  response: Response,
+  fallback: string,
+): Promise<Response> {
+  if (!response.ok) {
+    const message = await extractErrorMessage(response, fallback)
+    throw new ApiError(response.status, message)
+  }
   return response
 }

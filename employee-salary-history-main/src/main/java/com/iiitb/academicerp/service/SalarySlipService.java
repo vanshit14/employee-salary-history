@@ -1,20 +1,18 @@
 
 package com.iiitb.academicerp.service;
 
-import com.iiitb.academicerp.entity.EmployeeSalary;
-import com.iiitb.academicerp.repository.EmployeeSalaryRepository;
+import com.iiitb.academicerp.dto.SalaryResponseDTO;
+import com.iiitb.academicerp.exception.SalarySlipGenerationException;
 
 import com.lowagie.text.Document;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
-import com.lowagie.text.Element;
 import com.lowagie.text.pdf.PdfWriter;
 
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
-import java.math.BigDecimal;
 
 @Service
 public class SalarySlipService {
@@ -30,7 +28,8 @@ public class SalarySlipService {
             Integer month,
             Integer year) {
 
-        var salary = salaryService.getSalaryForMonthDTO(
+        // Throws InvalidRequestException (400) / ResourceNotFoundException (404) before any PDF work.
+        SalaryResponseDTO salary = salaryService.getSalaryForMonthDTO(
                 email, month, year
         );
 
@@ -100,16 +99,22 @@ public class SalarySlipService {
             ));
 
             document.add(new Paragraph(
-                    "Disbursement Date: "
+                    "Payment Date: "
                             + salary.disbursementDate()
             ));
+
+            if (salary.description() != null) {
+                document.add(new Paragraph(
+                        "Remarks: " + salary.description()
+                ));
+            }
 
             document.close();
 
             return outputStream.toByteArray();
 
         } catch (Exception exception) {
-            throw new RuntimeException(
+            throw new SalarySlipGenerationException(
                     "Unable to generate salary slip", exception
             );
         }
